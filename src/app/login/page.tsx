@@ -18,7 +18,7 @@ function Form() {
   };
   return (
     <form onSubmit={(e) => void submit(e)} className="w-full max-w-sm space-y-4 rounded-3xl border border-line bg-surface p-6 shadow-xl">
-      <div className="flex flex-col items-center text-center"><span className="grid size-14 place-items-center rounded-2xl bg-brand text-3xl text-white">🏐</span><h1 className="mt-3 text-2xl font-bold">NEXSET Admin</h1><p className="text-sm text-mute">Sign in to manage the app.</p></div>
+      <div className="flex flex-col items-center text-center"><span className="grid size-14 place-items-center rounded-2xl bg-brand text-3xl text-white">🏐</span><h1 className="mt-3 text-2xl font-bold">Haikyuu Admin</h1><p className="text-sm text-mute">Sign in to manage the app.</p></div>
       <Field label="Username"><Input value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" required autoFocus /></Field>
       <Field label="Password"><div className="relative"><Input type={show ? "text" : "password"} value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" required className="pr-12" /><button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center text-mute">{show ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></Field>
       {err && <p role="alert" className="rounded-xl bg-danger/10 p-3 text-sm text-danger">{err}</p>}

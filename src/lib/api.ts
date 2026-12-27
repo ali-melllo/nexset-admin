@@ -6,12 +6,12 @@ export interface ListRes { data: Row[]; count: number; page: number; size: numbe
 export interface PayRow { kind: "event" | "booking" | "manager"; id: string; player: string; subject: string; amount: number; ref: string; payment_status: string; status: string; created_at: string }
 export interface Dashboard {
   counts: Record<"players" | "spots" | "events" | "teams" | "gallery" | "activeGames", number>; pending: Record<"events" | "bookings" | "managers", number>; revenue: Record<"events" | "bookings" | "managers", number>;
-  nextGames: Row[]; openEvents: Row[]; audit: { id: number; at: string; action: string; entity: string; entity_id: string | null }[];
+  charts?: Record<"games" | "bookings" | "registrations", { label: string; value: number }[]>; nextGames: Row[]; openEvents: Row[]; audit: { id: number; at: string; action: string; entity: string; entity_id: string | null }[];
 }
 export interface Notif { id: string; type: string; severity: "action" | "info" | "warning"; title: string; subtitle: string; at: string; href: string; count?: number }
 export interface StaffRow { user_id: string; player: { id: string; name: string; nick: string } | null; roles: string[] }
 
-const raw = fetchBaseQuery({ baseUrl: "/api/data", headers: { "x-requested-with": "nexset-admin" } });
+const raw = fetchBaseQuery({ baseUrl: "/api/data", headers: { "x-requested-with": "Haikyuu-admin" } });
 // A 401 means the login expired: go back to the login screen.
 const baseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args, api, extra) => {
   const r = await raw(args, api, extra);

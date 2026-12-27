@@ -1,4 +1,4 @@
-// NEXSET Admin service worker. Static files are cached so the app opens fast; pages and ALL data always come from the network.
+// Haikyuu Admin service worker. Static files are cached so the app opens fast; pages and ALL data always come from the network.
 const CACHE = "nx-admin-v1";
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/offline", "/icons/icon-192.png"])).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

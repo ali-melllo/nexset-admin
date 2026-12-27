@@ -11,7 +11,7 @@ import { admin } from "@/lib/server/supabase";
 export async function adminGuard(req: Request): Promise<{ sb: SupabaseClient } | { res: NextResponse }> {
   const user = await verifySession((await cookies()).get(COOKIE)?.value);
   if (!user) return { res: NextResponse.json({ error: "Please sign in." }, { status: 401 }) };
-  if (req.method !== "GET" && req.headers.get("x-requested-with") !== "nexset-admin") return { res: NextResponse.json({ error: "Bad request." }, { status: 400 }) };
+  if (req.method !== "GET" && req.headers.get("x-requested-with") !== "Haikyuu-admin") return { res: NextResponse.json({ error: "Bad request." }, { status: 400 }) };
   const sb = admin();
   if (!sb) return { res: NextResponse.json({ error: "Server is missing SUPABASE_SERVICE_ROLE_KEY." }, { status: 503 }) };
   return { sb };

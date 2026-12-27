@@ -1,6 +1,6 @@
-# NEXSET Admin
+# Haikyuu Admin
 
-A standalone control panel for the NEXSET volleyball app. It is its own Next.js project (Next 15, Tailwind 4, shadcn-style components, RTK Query) and its own deployment. It does **not** need the player app to be running: it talks straight to the same Supabase project with the service role key, behind one fixed admin login. Mobile-first, installable as a PWA.
+A standalone control panel for the Haikyuu volleyball app. It is its own Next.js project (Next 15, Tailwind 4, shadcn-style components, RTK Query) and its own deployment. It does **not** need the player app to be running: it talks straight to the same Supabase project with the service role key, behind one fixed admin login. Mobile-first, installable as a PWA.
 
 ## Setup
 1. `npm install`
@@ -14,7 +14,7 @@ A standalone control panel for the NEXSET volleyball app. It is its own Next.js 
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Same as the player app |
 | `SUPABASE_SERVICE_ROLE_KEY` | Same as the player app. Server only |
-| `NEXT_PUBLIC_AUTH_EMAIL_DOMAIN` | Same as the player app (default `players.nexset.app`) |
+| `NEXT_PUBLIC_AUTH_EMAIL_DOMAIN` | Same as the player app (default `players.Haikyuu.app`) |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | The one admin login (password 8+ characters, make it long) |
 | `SESSION_SECRET` | 32+ random characters (`openssl rand -hex 32`) |
 | `SESSION_HOURS` | Login length (default 12) |

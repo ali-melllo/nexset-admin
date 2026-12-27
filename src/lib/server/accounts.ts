@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 const ROLES = ["Setter", "Outside Hitter", "Opposite", "Middle Blocker", "Libero", "Flexible"];
 const COLORS = ["#1f5fd1", "#f5b800", "#16a34a", "#db2777", "#7c3aed", "#0891b2", "#ea580c", "#475569"];
 // Players log in with a username. Supabase Auth needs an email, so the username becomes an address that never receives mail.
-export const emailOf = (username: string) => `${username.trim().toLowerCase()}@${process.env.NEXT_PUBLIC_AUTH_EMAIL_DOMAIN ?? "players.nexset.app"}`;
+export const emailOf = (username: string) => `${username.trim().toLowerCase()}@${process.env.NEXT_PUBLIC_AUTH_EMAIL_DOMAIN ?? "players.Haikyuu.app"}`;
 export const passwordProblem = (pw: string) => (pw.length < 8 || pw.length > 72 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw) ? "Password: at least 8 characters with a letter and a number." : null);
 
 // Creates the login AND the player profile (same rules as the sign-up screen in the player app).

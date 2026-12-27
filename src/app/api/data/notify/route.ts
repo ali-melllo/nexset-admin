@@ -20,7 +20,10 @@ export async function POST(req: Request) {
   let b: { title?: string; body?: string; url?: string; player_id?: string }; try { b = await req.json(); } catch { return fail("Bad request."); }
   const title = (b.title ?? "").trim().slice(0, 80); if (!title) return fail("A title is required.");
   const payload = JSON.stringify({ title, body: (b.body ?? "").trim().slice(0, 200), url: b.url?.startsWith("/") ? b.url : "/" });
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:admin@example.com", pub, priv);
+  // web-push throws unless the subject is a mailto: or https: URL, which used to surface as a 500.
+  const raw = (process.env.VAPID_SUBJECT ?? "admin@example.com").trim().replace(/^["']|["']$/g, "");
+  const subject = /^(mailto:|https:)/.test(raw) ? raw : `mailto:${raw}`;
+  try { webpush.setVapidDetails(subject, pub.trim(), priv.trim()); } catch (e) { return fail(`Push keys are invalid: ${(e as Error).message}`, 503); }
   let q = g.sb.from("push_subscriptions").select("*"); if (b.player_id) q = q.eq("player_id", b.player_id);
   const { data, error } = await q; if (error) return dbError(error);
   let sent = 0, failed = 0;

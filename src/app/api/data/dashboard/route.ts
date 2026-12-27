@@ -20,7 +20,14 @@ export async function GET(req: Request) {
   const bad = [players, spots, events, regPay, bookPay, appPay, next, audit].find((x) => x.error);
   if (bad?.error) return dbError(bad.error);
   const sum = (r: { data: { amount: number }[] | null }) => (r.data ?? []).reduce((a, x) => a + (x.amount ?? 0), 0);
+  const since = new Date(Date.now() - 13 * 864e5).toISOString().slice(0, 10);
+  const series = async (table: string) => {
+    const { data } = await sb.from(table).select("created_at").gte("created_at", since).limit(10000);
+    return Array.from({ length: 14 }, (_, i) => { const day = new Date(Date.now() - (13 - i) * 864e5).toISOString().slice(0, 10); return { label: day.slice(5), value: (data ?? []).filter((r) => String(r.created_at).startsWith(day)).length }; });
+  };
+  const [games, bookings, registrations] = await Promise.all([series("spot_games"), series("spot_bookings"), series("event_registrations")]);
   return NextResponse.json({
+    charts: { games, bookings, registrations },
     counts: { players: players.count ?? 0, spots: spots.count ?? 0, events: events.count ?? 0, teams: teams.count ?? 0, gallery: gallery.count ?? 0, activeGames: activeGames.count ?? 0 },
     pending: { events: regPay.count ?? 0, bookings: bookPay.count ?? 0, managers: appPay.count ?? 0 },
     revenue: { events: sum(paidReg), bookings: sum(paidBook), managers: sum(paidApp) },

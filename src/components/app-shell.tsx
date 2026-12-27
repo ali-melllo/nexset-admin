@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 interface Item { href: string; label: string; Icon: LucideIcon; group: string }
 export const NAV: Item[] = [
   { href: "/", label: "Dashboard", Icon: LayoutDashboard, group: "Overview" },
+  { href: "/live", label: "Live courts", Icon: CreditCard, group: "Overview" },
   { href: "/payments", label: "Payments", Icon: CreditCard, group: "Overview" },
   { href: "/r/games", label: "Games", Icon: Swords, group: "Play" },
   { href: "/r/spots", label: "Spots", Icon: MapPin, group: "Play" },
@@ -25,6 +26,7 @@ export const NAV: Item[] = [
   { href: "/r/teams", label: "Teams", Icon: UsersRound, group: "Competition" },
   { href: "/r/applications", label: "Team applications", Icon: FileCheck2, group: "Competition" },
   { href: "/r/players", label: "Players", Icon: Users, group: "People" },
+  { href: "/r/stories", label: "Stories", Icon: ImageIcon, group: "People" },
   { href: "/r/gallery", label: "Gallery", Icon: ImageIcon, group: "People" },
   { href: "/notifications", label: "Push messages", Icon: Bell, group: "Tools" },
   { href: "/admins", label: "Admins", Icon: Shield, group: "Tools" },
@@ -33,7 +35,7 @@ export const NAV: Item[] = [
 const TABS = ["/", "/payments", "/r/games", "/r/events"];
 const on = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
 
-function Brand() { return <div className="flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-xl bg-brand text-lg text-white">🏐</span><span className="leading-tight"><b className="block text-sm">NEXSET</b><span className="text-[10px] font-semibold uppercase tracking-widest text-mute">Admin</span></span></div>; }
+function Brand() { return <div className="flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-xl bg-brand text-lg text-white">🏐</span><span className="leading-tight"><b className="block text-sm">Haikyuu</b><span className="text-[10px] font-semibold uppercase tracking-widest text-mute">Admin</span></span></div>; }
 
 function Links({ onGo, pending }: { onGo?: () => void; pending: number }) {
   const path = usePathname(), groups = [...new Set(NAV.map((n) => n.group))];

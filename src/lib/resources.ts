@@ -24,15 +24,16 @@ const PAY = opts("unpaid", "awaiting", "paid"), STATUS = opts("pending", "confir
 const count = (r: Row) => (r.game_players?.[0]?.count as number | undefined) ?? 0;
 
 export const RESOURCES: Record<string, Cfg> = {
+  stories: { key: "stories", label: "Stories", singular: "story", sub: "Gallery stories. The app hides them after 24 hours.", canDelete: true, fields: [], card: (r) => ({ title: r.player?.name ?? "Player", image: r.url, meta: [fmtDateTime(r.created_at)] }) },
   spots: {
     key: "spots", label: "Spots", singular: "spot", sub: "Courts shown on the map. Games are created at spots.", canCreate: true, canDelete: true,
-    defaults: { environment: "outdoor", courts: 1, rating: 4.5, surface: "Hard court", price: "Free", price_toman: 0, features: [] },
+    defaults: { environment: "outdoor", courts: 1, country: "Iran", images: [], rating: 4.5, surface: "Hard court", price: "Free", price_toman: 0, features: [] },
     filters: [{ k: "environment", label: "Place", options: opts("indoor", "outdoor") }],
     fields: [
       { k: "name", label: "Name", t: "text", req: true }, { k: "area", label: "Area / neighbourhood", t: "text" }, { k: "description", label: "Description", t: "textarea" },
       { k: "image_url", label: "Photo", t: "image" }, { k: "environment", label: "Indoor or outdoor", t: "select", options: opts("indoor", "outdoor") },
       { k: "lat", label: "Latitude", t: "number", step: "any", req: true, hint: "Example: 35.7219. Right-click the spot in Google Maps to copy it." }, { k: "lng", label: "Longitude", t: "number", step: "any", req: true },
-      { k: "courts", label: "Number of courts", t: "number" }, { k: "surface", label: "Surface", t: "text", placeholder: "Sand, Hard court, Indoor wood…" }, { k: "hours", label: "Opening hours", t: "text", placeholder: "08:00 – 23:00" },
+      { k: "courts", label: "Number of courts", t: "number", hint: "Games and bookings at the same time are limited to this." }, { k: "country", label: "Country", t: "text", req: true }, { k: "owner_id", label: "Court owner (paid courts)", t: "relation", resource: "players", labelKey: "name", nullable: true }, { k: "images", label: "More photo URLs (one per line)", t: "lines" }, { k: "surface", label: "Surface", t: "text", placeholder: "Sand, Hard court, Indoor wood…" }, { k: "hours", label: "Opening hours", t: "text", placeholder: "08:00 – 23:00" },
       { k: "price_toman", label: "Entry / booking price per hour (Toman)", t: "number", hint: "0 means free entry." }, { k: "price", label: "Price text shown to players", t: "text", placeholder: "Free" },
       { k: "rating", label: "Rating (0 to 5)", t: "number", step: "0.1" }, { k: "features", label: "Features (one per line)", t: "lines", placeholder: "Showers\nParking" },
     ],
@@ -41,7 +42,7 @@ export const RESOURCES: Record<string, Cfg> = {
   games: {
     key: "games", label: "Games", singular: "game", sub: "Games at spots. Create one, or manage players, status and score.", tools: "games", canCreate: true, canDelete: true,
     defaults: { format: "6v6", max_players: 12, duration_min: 90, status: "open" },
-    filters: [{ k: "status", label: "Status", options: opts("open", "live", "finished", "cancelled") }, { k: "format", label: "Type", options: opts("3v3", "4v4", "6v6") }, { k: "spot_id", label: "Spot", resource: "spots", labelKey: "name" }],
+    filters: [{ k: "status", label: "Status", options: opts("open", "live", "finished", "cancelled") }, { k: "format", label: "Type", options: opts("2v2", "3v3", "4v4", "6v6") }, { k: "spot_id", label: "Spot", resource: "spots", labelKey: "name" }],
     fields: [
       { k: "title", label: "Title", t: "text" }, { k: "spot_id", label: "Spot", t: "relation", resource: "spots", labelKey: "name", req: true }, { k: "starts_at", label: "Starts at", t: "datetime", req: true }, { k: "duration_min", label: "Length (minutes)", t: "number" },
       { k: "format", label: "Game type", t: "select", options: opts("3v3", "4v4", "6v6") }, { k: "max_players", label: "Max players", t: "number" }, { k: "status", label: "Status", t: "select", options: opts("open", "live", "finished", "cancelled") },
@@ -58,6 +59,8 @@ export const RESOURCES: Record<string, Cfg> = {
       { k: "starts_at", label: "Starts at", t: "datetime", req: true }, { k: "ends_at", label: "Ends at", t: "datetime" }, { k: "status", label: "Status", t: "select", options: opts("open", "closed", "done") },
       { k: "venue", label: "Venue", t: "text", req: true }, { k: "address", label: "Address", t: "text" }, { k: "lat", label: "Latitude", t: "number", step: "any", nullable: true }, { k: "lng", label: "Longitude", t: "number", step: "any", nullable: true },
       { k: "format", label: "Game type", t: "text", placeholder: "6v6" }, { k: "capacity", label: "Capacity (players)", t: "number" }, { k: "fee_toman", label: "Entry fee (Toman)", t: "number", hint: "0 means free." }, { k: "organizer", label: "Organizer", t: "text" },
+      { k: "country", label: "Country", t: "text" },
+      { k: "courts", label: "Courts", t: "objlist", addLabel: "Add court", sub: [{ k: "name", label: "Name (Court 1)", t: "text" }, { k: "format", label: "2v2, 4v4 or 6v6", t: "text" }] },
       { k: "rules", label: "Rules (one per line)", t: "lines" },
       { k: "schedule", label: "Schedule", t: "objlist", addLabel: "Add time slot", sub: [{ k: "time", label: "Time", t: "text" }, { k: "label", label: "What happens", t: "text" }] },
       { k: "prizes", label: "Prizes", t: "objlist", addLabel: "Add prize", sub: [{ k: "place", label: "Place", t: "text" }, { k: "prize", label: "Prize", t: "text" }] },
@@ -70,7 +73,7 @@ export const RESOURCES: Record<string, Cfg> = {
     key: "registrations", label: "Registrations", singular: "registration", sub: "Players registered for events, with payment status. Add a player yourself (for example a cash payment).", canCreate: true, canDelete: true,
     defaults: { status: "confirmed", payment_status: "unpaid", amount: 0 }, tools: "payment-event",
     filters: [{ k: "status", label: "Status", options: STATUS }, { k: "payment_status", label: "Payment", options: PAY }, { k: "event_id", label: "Event", resource: "events", labelKey: "title" }],
-    fields: [{ k: "event_id", label: "Event", t: "relation", resource: "events", labelKey: "title", req: true, createOnly: true }, { k: "player_id", label: "Player", t: "relation", resource: "players", labelKey: "name", req: true, createOnly: true }, { k: "status", label: "Status", t: "select", options: STATUS }, { k: "payment_status", label: "Payment", t: "select", options: PAY }, { k: "amount", label: "Amount (Toman)", t: "number" }, { k: "team_id", label: "Team", t: "relation", resource: "teams", labelKey: "name", nullable: true }],
+    fields: [{ k: "court", label: "Assigned court (e.g. Court 1)", t: "text" }, { k: "event_id", label: "Event", t: "relation", resource: "events", labelKey: "title", req: true, createOnly: true }, { k: "player_id", label: "Player", t: "relation", resource: "players", labelKey: "name", req: true, createOnly: true }, { k: "status", label: "Status", t: "select", options: STATUS }, { k: "payment_status", label: "Payment", t: "select", options: PAY }, { k: "amount", label: "Amount (Toman)", t: "number" }, { k: "team_id", label: "Team", t: "relation", resource: "teams", labelKey: "name", nullable: true }],
     card: (r) => ({ title: r.player?.name ?? "Deleted player", sub: r.event?.title, badges: [st(r.status), st(r.payment_status), { t: fmtToman(r.amount) }], meta: [`Ref ${r.ref}`] }),
   },
   bookings: {
